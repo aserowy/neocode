@@ -1,4 +1,11 @@
-{ stdenv, lib, theme ? "onedark", style ? "", transparent ? false }:
+{
+  stdenv,
+  lib,
+  broot,
+  theme ? "onedark",
+  style ? "dark",
+  transparent ? false,
+}:
 
 let
   boolToString = bool: if bool then "true" else "false";
@@ -16,6 +23,8 @@ stdenv.mkDerivation {
     sed -i 's/name = "\w*",/name = "${theme}",/' $out/lua/settings.lua
     sed -i 's/style = "\w*",/style = "${style}",/' $out/lua/settings.lua
     sed -i 's/transparent = \w*,/transparent = ${boolToString transparent},/' $out/lua/settings.lua
+
+    sed -i 's|^local executable = "broot"$|local executable = "${lib.getExe broot}"|' $out/lua/nvim/broot.lua
   '';
 
   meta = with lib; {

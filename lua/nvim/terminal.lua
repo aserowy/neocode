@@ -34,7 +34,26 @@ function M.setup()
     })
 
     autocmd("TermClose", {
-        command = "b# | bd#",
+        callback = function(args)
+            local path = vim.b[args.buf].broot and require("nvim.broot").selection()
+            if not path then
+                vim.cmd("b# | bd#")
+                return
+            end
+
+            vim.schedule(function()
+                local win = vim.fn.bufwinid(args.buf)
+                if win ~= -1 then
+                    vim.api.nvim_win_call(win, function()
+                        vim.cmd.edit(vim.fn.fnameescape(path))
+                    end)
+                end
+
+                if vim.api.nvim_buf_is_valid(args.buf) then
+                    vim.api.nvim_buf_delete(args.buf, { force = true })
+                end
+            end)
+        end,
     })
 
     local usercmd = vim.api.nvim_create_user_command
@@ -44,6 +63,12 @@ function M.setup()
 end
 
 function M.open_file_manager_tui(split)
+    local broot = require("nvim.broot")
+    if broot.is_executable then
+        broot.open(split)
+        return
+    end
+
     if split ~= "" then
         vim.cmd(split)
     end
