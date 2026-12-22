@@ -34,27 +34,7 @@ function M.setup()
     })
 
     autocmd("TermClose", {
-        callback = function()
-            local title = vim.api.nvim_buf_get_name(0)
-
-            local case = {
-                [require("nvim.yeet").valid_for_pattern] = require("nvim.yeet").close,
-                [require("nvim.lf").valid_for_pattern] = require("nvim.lf").close,
-                [require("nvim.yazi").valid_for_pattern] = require("nvim.yazi").close,
-            }
-
-            local result = 1
-            for pattern, close_handle in pairs(case) do
-                if title:match(pattern) then
-                    result = close_handle()
-                    break
-                end
-            end
-
-            if result > 0 then
-                vim.cmd("b# | bd#")
-            end
-        end,
+        command = "b# | bd#",
     })
 
     local usercmd = vim.api.nvim_create_user_command
@@ -64,17 +44,8 @@ function M.setup()
 end
 
 function M.open_file_manager_tui(split)
-    local file_manager = {
-        [1] = require("nvim.yeet"),
-        [2] = require("nvim.yazi"),
-        [3] = require("nvim.lf"),
-    }
-
-    for _, manager in ipairs(file_manager) do
-        if manager.is_executable then
-            manager.open(split)
-            return
-        end
+    if split ~= "" then
+        vim.cmd(split)
     end
 
     vim.cmd("Explore")
